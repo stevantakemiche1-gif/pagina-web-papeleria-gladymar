@@ -9,22 +9,23 @@ import CartDrawer from './components/CartDrawer';
 import WhatsAppWidget from './components/WhatsAppWidget';
 import InfoModal from './components/InfoModal';
 import AdminPanel from './components/AdminPanel';
+import { FALLBACK_STOREFRONT } from './data/fallbackStorefront';
 
 const CART_STORAGE_KEY = 'gladymar_cart_v1';
 const MODE_STORAGE_KEY = 'gladymar_pricing_mode_v1';
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
 export default function App() {
   const [view, setView] = useState(() =>
     window.location.hash === '#admin' ? 'admin' : 'store'
   );
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
 
-  const [categories, setCategories] = useState([]);
-  const [products, setProducts] = useState([]);
-  const [shippingZones, setShippingZones] = useState([]);
-  const [helpArticles, setHelpArticles] = useState([]);
-  const [settings, setSettings] = useState({});
+  const [categories, setCategories] = useState(FALLBACK_STOREFRONT.categories);
+  const [products, setProducts] = useState(FALLBACK_STOREFRONT.products);
+  const [shippingZones, setShippingZones] = useState(FALLBACK_STOREFRONT.shippingZones);
+  const [helpArticles, setHelpArticles] = useState(FALLBACK_STOREFRONT.helpArticles);
+  const [settings, setSettings] = useState(FALLBACK_STOREFRONT.settings);
 
   const [selectedCategory, setSelectedCategory] = useState('todas');
   const [searchQuery, setSearchQuery] = useState('');
@@ -51,17 +52,27 @@ export default function App() {
 
   const loadStorefront = useCallback(async () => {
     try {
-      setLoadError('');
-      const res = await fetch('/api/storefront');
-      if (!res.ok) throw new Error('No se pudo cargar la información de la tienda.');
+      const res = await fetch(`${API_BASE}/api/storefront`);
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) {
+        throw new Error(`HTTP ${res.status} (${contentType || 'sin content-type'})`);
+      }
       const data = await res.json();
-      setCategories(data.categories || []);
-      setProducts(data.products || []);
-      setShippingZones(data.shippingZones || []);
-      setHelpArticles(data.helpArticles || []);
-      setSettings(data.settings || {});
+      setCategories(data.categories?.length ? data.categories : FALLBACK_STOREFRONT.categories);
+      setProducts(data.products?.length ? data.products : FALLBACK_STOREFRONT.products);
+      setShippingZones(
+        data.shippingZones?.length ? data.shippingZones : FALLBACK_STOREFRONT.shippingZones
+      );
+      setHelpArticles(
+        data.helpArticles?.length ? data.helpArticles : FALLBACK_STOREFRONT.helpArticles
+      );
+      setSettings({ ...FALLBACK_STOREFRONT.settings, ...(data.settings || {}) });
     } catch (err) {
-      setLoadError(err.message);
+      // Mantiene registro técnico para diagnóstico en desarrollo/administración sin mostrar alertas rojas al visitante
+      console.warn(
+        '[Gladymar Storefront] Backend API no disponible; mostrando respaldo controlado:',
+        err.message
+      );
     } finally {
       setLoading(false);
     }
@@ -221,12 +232,6 @@ export default function App() {
       />
 
       <main>
-        {loadError && (
-          <div className="container" style={{ paddingTop: 18 }}>
-            <div className="alert-box alert-error">{loadError}</div>
-          </div>
-        )}
-
         <HeroQuoter onOpenBonoModal={openBonoModal} />
 
         {loading ? (

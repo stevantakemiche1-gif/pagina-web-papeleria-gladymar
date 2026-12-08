@@ -753,6 +753,8 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
     'instagram_url',
     'logo_url',
     'inventory_sync_mode',
+    'delivery_headline',
+    'payment_headline',
     'privacy_policy',
     'terms_conditions',
   ]);

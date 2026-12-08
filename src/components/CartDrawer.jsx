@@ -241,13 +241,13 @@ export default function CartDrawer({
                       </div>
 
                       <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-                        {formatCOP(item.unitPrice)} c/u ·{' '}
+                        {item.unitPrice > 0 ? `${formatCOP(item.unitPrice)} c/u` : 'Precio por confirmar'} ·{' '}
                         <span className={`status-chip ${item.appliesWholesale ? 'green' : ''}`}>
                           {item.appliesWholesale ? 'Precio mayorista' : 'Precio detal'}
                         </span>
                       </div>
 
-                      {item.missingForWholesale > 0 && (
+                      {item.missingForWholesale > 0 && item.product.wholesale_price > 0 && (
                         <div style={{ fontSize: '0.75rem', color: '#b45309', marginTop: 4 }}>
                           Agrega {item.missingForWholesale} ud(s) más para activar precio mayorista (
                           {formatCOP(item.product.wholesale_price)} c/u).
@@ -287,7 +287,7 @@ export default function CartDrawer({
                         </div>
 
                         <strong className="tabular" style={{ color: 'var(--navy-950)' }}>
-                          {formatCOP(item.lineTotal)}
+                          {item.lineTotal > 0 ? formatCOP(item.lineTotal) : 'Por confirmar'}
                         </strong>
                       </div>
                     </div>
@@ -439,9 +439,8 @@ export default function CartDrawer({
                   {paymentMethod !== 'contraentrega' && (
                     <div className="alert-box alert-info" style={{ fontSize: '0.78rem' }}>
                       <span>
-                        La pasarela de pago en línea está preparada para conectar credenciales
-                        oficiales. Al confirmar se registra tu pedido en estado{' '}
-                        <strong>Pendiente de pago</strong> sin realizar cobros simulados.
+                        Al confirmar registramos tu pedido en estado <strong>Pendiente de pago</strong> y
+                        nuestro equipo coordinará el pago contigo sin cobros automáticos en esta pantalla.
                       </span>
                     </div>
                   )}

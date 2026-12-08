@@ -65,19 +65,18 @@ export default function DeliveryPayments({ shippingZones, settings }) {
               </div>
               <div>
                 <h3>Domicilio / Envío</h3>
-                <span className="status-chip">Tarifas por zona configurables</span>
+                <span className="status-chip">Cúcuta y área metropolitana</span>
               </div>
             </div>
 
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: 12 }}>
-              Consulta el costo estimado de envío por zona antes de confirmar tu pedido en el
-              carrito.
+            <p style={{ color: 'var(--navy-900)', fontWeight: 600, fontSize: '0.94rem', marginBottom: 10 }}>
+              {settings.delivery_headline || 'Entrega el mismo día en Cúcuta y envíos a frontera'}
             </p>
 
             {shippingZones.length > 0 ? (
               <>
                 <div className="form-field" style={{ marginBottom: 8 }}>
-                  <label htmlFor="preview-shipping-zone">Consulta tu zona en Cúcuta</label>
+                  <label htmlFor="preview-shipping-zone">Consulta tu zona de entrega</label>
                   <select
                     id="preview-shipping-zone"
                     value={selectedZone ? String(selectedZone.id) : ''}
@@ -106,10 +105,9 @@ export default function DeliveryPayments({ shippingZones, settings }) {
                 )}
               </>
             ) : (
-              <div className="alert-box alert-info" style={{ marginBottom: 0 }}>
-                <Info size={16} />
-                <span>Zonas y tarifas de domicilio pendientes de configuración administrativa.</span>
-              </div>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
+                Consulta el valor del domicilio según tu barrio al confirmar tu pedido.
+              </p>
             )}
           </div>
         </div>
@@ -119,10 +117,10 @@ export default function DeliveryPayments({ shippingZones, settings }) {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <CreditCard size={20} color="#102a43" />
-              <h3 style={{ fontSize: '1.12rem' }}>Métodos de pago habilitados</h3>
+              <h3 style={{ fontSize: '1.12rem' }}>Métodos de pago</h3>
             </div>
-            <span className="status-chip amber">
-              Pasarelas preparadas para credenciales oficiales
+            <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--navy-800)' }}>
+              {settings.payment_headline || 'Paga fácil y seguro desde tu celular sin hacer fila'}
             </span>
           </div>
 
@@ -132,7 +130,6 @@ export default function DeliveryPayments({ shippingZones, settings }) {
                 key={pm.id}
                 className="payment-tile"
                 style={{ backgroundColor: pm.bg }}
-                title={pm.note}
               >
                 <div className="payment-name" style={{ color: pm.color }}>
                   {pm.name}
@@ -142,10 +139,9 @@ export default function DeliveryPayments({ shippingZones, settings }) {
             ))}
           </div>
 
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 14 }}>
-            Los pagos en línea con Nequi, Daviplata, PSE y Tarjetas quedan arquitectónicamente
-            preparados para conectar las llaves oficiales del proveedor (Wompi, PayU o ePayco). El
-            sistema nunca simula transacciones aprobadas.
+          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 14 }}>
+            El pago se coordina al confirmar tu pedido con nuestro equipo comercial. No se realizan
+            cobros automáticos en esta pantalla.
           </p>
         </div>
       </div>

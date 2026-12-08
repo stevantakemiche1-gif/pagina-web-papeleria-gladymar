@@ -1374,7 +1374,7 @@ img {
 .whatsapp-widget {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  bottom: 84px;
   z-index: 50;
   display: flex;
   flex-direction: column;
@@ -1617,6 +1617,6 @@ img {
   }
   .whatsapp-widget {
     right: 14px;
-    bottom: 14px;
+    bottom: 80px;
   }
 }

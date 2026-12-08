@@ -1075,6 +1075,34 @@ export default function AdminPanel({ onBackToStore, onStoreDataUpdated }) {
                             placeholder="https://instagram.com/..."
                           />
                         </div>
+                        <div className="form-field">
+                          <label>Mensaje de entregas a domicilio</label>
+                          <input
+                            type="text"
+                            value={settingsDraft.delivery_headline || ''}
+                            onChange={(e) =>
+                              setSettingsDraft({
+                                ...settingsDraft,
+                                delivery_headline: e.target.value,
+                              })
+                            }
+                            placeholder="Entrega el mismo día en Cúcuta y envíos a frontera"
+                          />
+                        </div>
+                        <div className="form-field">
+                          <label>Mensaje de métodos de pago</label>
+                          <input
+                            type="text"
+                            value={settingsDraft.payment_headline || ''}
+                            onChange={(e) =>
+                              setSettingsDraft({
+                                ...settingsDraft,
+                                payment_headline: e.target.value,
+                              })
+                            }
+                            placeholder="Paga fácil y seguro desde tu celular sin hacer fila"
+                          />
+                        </div>
                       </div>
 
                       <div className="form-field">

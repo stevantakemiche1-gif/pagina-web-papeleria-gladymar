@@ -91,17 +91,12 @@ export default function InfoModal({ modalData, onClose }) {
         </div>
 
         <div className="modal-body">
-          {modalData.isConfigured === false && (
-            <div className="alert-box alert-warning">
-              <Info size={17} style={{ flexShrink: 0, marginTop: 2 }} />
-              <span>
-                Este contenido es una plantilla editable preparada para que el administrador de
-                Papelería Gladymar S.A.S. publique la información oficial vigente.
-              </span>
-            </div>
-          )}
-
           <div className="markdown-content">{renderStructuredText(modalData.body)}</div>
+          <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn-secondary-outline" onClick={onClose}>
+              Cerrar
+            </button>
+          </div>
         </div>
       </div>
     </div>

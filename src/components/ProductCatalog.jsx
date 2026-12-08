@@ -80,27 +80,13 @@ export default function ProductCatalog({
           </div>
         </div>
 
-        {/* Transparent Demo / Inventory Status Notice */}
-        {(!isLiveInventory || hasDemoProducts) && (
-          <div className="demo-notice" id="demo-catalog-notice">
-            <Info size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-            <div>
-              <strong>Datos de demostración:</strong> Los precios y la disponibilidad mostrados en
-              los productos marcados como <em>Demo</em> son ejemplos para la interfaz y no
-              constituyen precios comerciales verificados ni inventario sincronizado en vivo. El
-              administrador puede actualizar precios, inventario y activar la integración real desde
-              el Panel Administrativo.
-            </div>
-          </div>
-        )}
-
         {products.length === 0 ? (
           <div className="admin-card" style={{ textAlign: 'center', padding: '40px 20px' }}>
             <Package size={36} color="#64748b" style={{ margin: '0 auto 12px' }} />
             <h3 style={{ marginBottom: 6 }}>No encontramos productos con ese filtro</h3>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: 16 }}>
               {selectedCategory === 'bonos-comfaoriente'
-                ? 'Esta categoría está lista para que el administrador asigne productos elegibles con Bono ComfaOriente, o puedes consultar los requisitos del bono arriba.'
+                ? 'Consulta los requisitos del Bono ComfaOriente en el botón superior o explora todos nuestros útiles escolares.'
                 : 'Prueba con otro término de búsqueda o selecciona otra categoría.'}
             </p>
             <button
@@ -122,6 +108,8 @@ export default function ProductCatalog({
                 ? Boolean(product.is_available && product.stock_qty > 0)
                 : Boolean(product.is_available);
               const isAdded = justAddedId === product.id;
+              const hasRetailPrice = Number(product.retail_price) > 0;
+              const hasWholesalePrice = Number(product.wholesale_price) > 0;
 
               return (
                 <article
@@ -137,12 +125,9 @@ export default function ProductCatalog({
                     />
                     <div className="product-badges">
                       {available ? (
-                        <span className="badge-available">DISPONIBLE</span>
+                        <span className="badge-available">Disponible</span>
                       ) : (
-                        <span className="badge-unavailable">AGOTADO</span>
-                      )}
-                      {Boolean(product.is_demo) && (
-                        <span className="badge-demo">Demo</span>
+                        <span className="badge-unavailable">Agotado</span>
                       )}
                     </div>
                   </div>
@@ -162,7 +147,7 @@ export default function ProductCatalog({
                             pricingMode === 'detal' ? 'price-value' : 'price-value-secondary'
                           }`}
                         >
-                          {formatCOP(product.retail_price)}
+                          {hasRetailPrice ? formatCOP(product.retail_price) : 'Por confirmar'}
                         </span>
                       </div>
 
@@ -177,15 +162,17 @@ export default function ProductCatalog({
                             pricingMode === 'mayorista' ? 'price-value' : 'price-value-secondary'
                           }`}
                         >
-                          {formatCOP(product.wholesale_price)}
+                          {hasWholesalePrice
+                            ? formatCOP(product.wholesale_price)
+                            : 'Por confirmar'}
                         </span>
                       </div>
 
-                      <div className="stock-meta">
-                        {isLiveInventory
-                          ? `Stock en inventario: ${product.stock_qty} unidades`
-                          : 'Disponibilidad de demostración · Editable por administrador'}
-                      </div>
+                      {isLiveInventory && (
+                        <div className="stock-meta">
+                          Stock en inventario: {product.stock_qty} unidades
+                        </div>
+                      )}
                     </div>
 
                     <div className="product-controls">

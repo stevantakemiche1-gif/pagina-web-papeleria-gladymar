@@ -341,6 +341,110 @@ function seedInitialData() {
       insertSetting.run(k, v);
     }
   }
+
+  // Non-destructive updates for existing databases (never deletes user data)
+  const ensureSetting = db.prepare('INSERT OR IGNORE INTO site_settings (key, value) VALUES (?, ?)');
+  ensureSetting.run('delivery_headline', 'Entrega el mismo día en Cúcuta y envíos a frontera');
+  ensureSetting.run('payment_headline', 'Paga fácil y seguro desde tu celular sin hacer fila');
+
+  // Ensure the 4 requested representative catalog items exist with clear commercial names
+  db.prepare("UPDATE products SET name = 'Cuaderno escolar' WHERE slug = 'cuaderno-cosido-demo' AND name = 'Cuaderno'").run();
+  db.prepare("UPDATE products SET name = 'Morral escolar' WHERE slug = 'morral-escolar-demo' AND name = 'Morral'").run();
+  db.prepare("UPDATE products SET name = 'Caja de colores' WHERE slug = 'caja-colores-24-demo' AND name = 'Colores'").run();
+
+  const pinateriaProd = db.prepare("SELECT id FROM products WHERE slug = 'combo-pinateria-demo'").get();
+  if (!pinateriaProd) {
+    const pinCatId = db.prepare("SELECT id FROM categories WHERE slug = 'pinateria'").get()?.id ?? 4;
+    db.prepare(`
+      INSERT INTO products (
+        sku, name, slug, category_id, description, image_url,
+        retail_price, wholesale_price, wholesale_min_qty,
+        stock_qty, is_available, is_demo, active
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1)
+    `).run(
+      'DEMO-PIN-005',
+      'Combo de piñatería',
+      'combo-pinateria-demo',
+      pinCatId,
+      'Set festivo con platos, vasos, globos, gorros y papel crepé para celebraciones escolares y familiares.',
+      '/images/combo-pinateria.jpg',
+      0,
+      0,
+      6,
+      30,
+      1
+    );
+  }
+
+  // Refresh default unconfigured help articles (never overwrites admin-published content where is_configured = 1)
+  const updateUnconfiguredHelp = db.prepare(
+    'UPDATE help_articles SET title = ?, summary = ?, body = ?, cta_label = ? WHERE slug = ? AND is_configured = 0'
+  );
+  updateUnconfiguredHelp.run(
+    'Guía Bono ComfaOriente',
+    'Consulta qué es el bono escolar, quién puede acceder, documentos requeridos y cómo utilizarlo en nuestra papelería.',
+    [
+      '## ¿Qué es el bono escolar?',
+      'Es un beneficio dirigido a afiliados para apoyar la adquisición de útiles y artículos escolares en establecimientos aliados, sujeto a las condiciones vigentes de ComfaOriente.',
+      '',
+      '## ¿Quién puede acceder?',
+      'La elegibilidad, categorías de afiliación y edades beneficiarias son definidas directamente por ComfaOriente. Información exacta pendiente de validación oficial con la entidad.',
+      '',
+      '## Requisitos del beneficiario',
+      '- Los requisitos vigentes del programa están pendientes de confirmación oficial con ComfaOriente para garantizar información actualizada.',
+      '',
+      '## Documentos que debe presentar',
+      '- Los documentos exigidos al momento de redimir el bono están pendientes de confirmación oficial con ComfaOriente y Papelería Gladymar S.A.S.',
+      '',
+      '## Cómo utilizar el bono en Papelería Gladymar S.A.S.',
+      '1. Acércate a nuestra sede principal en Calle 8 # 7-58, Cúcuta, o consulta previamente tu lista escolar por el cotizador.',
+      '2. Presenta la documentación vigente exigida por la entidad (sujeta a validación oficial).',
+      '3. Nuestro equipo te ayudará a armar tu lista escolar sin demoras.',
+      '',
+      '## Productos o compras cubiertos',
+      'El listado exacto de artículos y categorías cubiertas por el bono está pendiente de confirmación oficial según el convenio vigente.',
+    ].join('\n'),
+    'Consultar información',
+    'bono-comfaoriente'
+  );
+  updateUnconfiguredHelp.run(
+    'Garantías y Envíos',
+    'Condiciones de garantía, procedimiento de reclamación, modalidades de entrega, cobertura y consulta de pedidos.',
+    [
+      '## 1. Garantías',
+      '- Condiciones para solicitar una garantía: Aplica por defectos de fabricación o inconsistencias en el pedido, según las políticas vigentes de Papelería Gladymar S.A.S. (condiciones detalladas pendientes de publicación oficial).',
+      '- Procedimiento de reclamación: Presenta tu solicitud en nuestra tienda física (Calle 8 # 7-58, Cúcuta) o a través de los canales oficiales de atención.',
+      '- Documentos o comprobantes necesarios: Comprobante o soporte de compra y el producto en revisión (requisitos específicos sujetos a confirmación comercial).',
+      '- Tiempos de respuesta: Pendientes de confirmación oficial por parte de Papelería Gladymar S.A.S.',
+      '',
+      '## 2. Envíos y entregas',
+      '- Modalidades disponibles: Recogida rápida en tienda (Calle 8 # 7-58, Cúcuta, sin hacer fila) y envío a domicilio.',
+      '- Cobertura: Cúcuta, área metropolitana y envíos a zona de frontera (sujeto a confirmación de cobertura y tarifa).',
+      '- Condiciones de entrega: El costo de envío se informa antes de confirmar el pedido; entregas programadas según horario de confirmación.',
+      '- Cómo consultar un pedido: Puedes hacer seguimiento indicando tu código de pedido (PED-...) a través de nuestros canales oficiales de atención.',
+    ].join('\n'),
+    'Ver políticas',
+    'garantias-envios'
+  );
+  updateUnconfiguredHelp.run(
+    'Clientes frecuentes',
+    'Conoce cómo participar, condiciones y canales de atención de nuestro programa para clientes frecuentes.',
+    [
+      '## Beneficios del programa',
+      'Los beneficios oficiales del programa de Clientes Frecuentes están pendientes de confirmación comercial por parte de Papelería Gladymar S.A.S.',
+      '',
+      '## ¿Cómo participar?',
+      'El mecanismo de inscripción y registro para compras escolares, al detal y empresariales será publicado una vez confirmado por la administración.',
+      '',
+      '## Condiciones para obtener beneficios',
+      'Las condiciones vigentes, acumulación y vigencia de beneficios serán definidas oficialmente por Papelería Gladymar S.A.S.',
+      '',
+      '## Canales de atención',
+      'Puedes consultar información en nuestra sede física en Calle 8 # 7-58, Cúcuta, o por los canales digitales oficiales publicados en el pie de página.',
+    ].join('\n'),
+    'Conocer beneficios',
+    'club-clientes'
+  );
 }
 
 export function getSettingsObject() {
